@@ -1,4 +1,5 @@
 import './styles.css';
+import { getAuthNavigation } from './auth-navigation.js';
 import { registerWithEmail, signInWithEmail, startGoogleSignIn } from './auth-service.js';
 import { isAtLeast13 } from './auth-validation.js';
 import { createSupabaseClient } from './supabase-client.js';
@@ -23,6 +24,7 @@ const modeButtons = [...document.querySelectorAll('[data-auth-mode]')];
 let client;
 let mode = 'signin';
 let configurationError = '';
+let redirecting = false;
 
 function announce(message, tone = 'info') {
   status.textContent = message;
@@ -50,6 +52,11 @@ function setMode(nextMode) {
 
 function setSession(session) {
   const hasSession = Boolean(session);
+  const navigation = getAuthNavigation(session, redirecting);
+  redirecting = navigation.redirecting;
+  if (navigation.destination) {
+    window.location.replace(navigation.destination);
+  }
   formArea.hidden = hasSession;
   signedInPanel.hidden = !hasSession;
   accountEmail.textContent = session?.user?.email ?? 'Akun Kedip';

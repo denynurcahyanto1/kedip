@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 
-const pages = ['index.html', 'auth.html'];
+const pages = ['index.html', 'auth.html', 'dashboard.html'];
 
 test('all pages declare the Kedip SVG favicon and preload local fonts', async () => {
   for (const page of pages) {

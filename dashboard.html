@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Dashboard akun Kedip dan pengaturan pasangan.">
+    <meta name="theme-color" content="#FFF4EA">
+    <link rel="icon" type="image/svg+xml" href="/assets/kedip-mark.svg">
+    <title>Akun Kedip | Dashboard</title>
+    <link rel="preload" href="/fonts/fredoka-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <script type="module" src="/src/dashboard-main.js"></script>
+  </head>
+  <body class="dashboard-page">
+    <a class="skip-link" href="#main">Langsung ke isi</a>
+    <header class="site-header dashboard-header">
+      <a class="brand-link" href="/" aria-label="Kedip, kembali ke halaman utama">
+        <img class="brand-logo" src="/assets/kedip-lockup.svg" alt="Kedip" width="182" height="53">
+      </a>
+      <div class="dashboard-header-actions">
+        <a class="dashboard-home-link" href="/">Beranda</a>
+        <button class="button dashboard-sign-out" id="dashboard-sign-out" type="button">Keluar</button>
+      </div>
+    </header>
+
+    <main class="dashboard-main" id="main">
+      <section class="dashboard-welcome" aria-labelledby="dashboard-title">
+        <div>
+          <p class="section-kicker">Ruang Kedip kamu</p>
+          <h1 id="dashboard-title">Satu langkah lebih dekat.</h1>
+          <p class="dashboard-account-email" id="dashboard-account-email"></p>
+        </div>
+        <p class="dashboard-welcome-note">Mulai dari menghubungkan orang yang ingin kamu ajak membuat kenangan.</p>
+      </section>
+
+      <p class="dashboard-status" id="dashboard-status" role="status" aria-live="polite"></p>
+
+      <section class="dashboard-grid" aria-label="Pengaturan Kedip">
+        <article class="dashboard-card partner-card" aria-labelledby="partner-card-title">
+          <div class="dashboard-card-heading">
+            <div>
+              <p class="section-kicker">Langkah pertama</p>
+              <h2 id="partner-card-title">Hubungkan pasangan</h2>
+            </div>
+            <span class="dashboard-state" id="partner-state">Belum terhubung</span>
+          </div>
+
+          <div id="partner-invite-panel">
+            <p class="dashboard-card-copy">Buat kode undangan lalu kirim ke pasanganmu, atau masukkan kode yang mereka kirim.</p>
+
+            <div class="invite-create-row">
+              <button class="button button-primary" id="create-invite" type="button">Buat kode undangan</button>
+            </div>
+
+            <div class="invite-code-panel" id="invite-code-panel" hidden>
+              <label for="invite-code">Kode undanganmu</label>
+              <div class="invite-code-row">
+                <input id="invite-code" type="text" readonly aria-label="Kode undangan">
+                <button class="button dashboard-copy-button" id="copy-invite-code" type="button">Salin kode</button>
+              </div>
+              <p class="dashboard-field-help">Kode ini berlaku selama 24 jam. Bagikan hanya kepada pasanganmu.</p>
+            </div>
+
+            <div class="dashboard-divider"><span>atau gabung dengan kode</span></div>
+
+            <form class="partner-code-form" id="partner-code-form">
+              <label for="partner-code">Kode undangan pasangan</label>
+              <input
+                id="partner-code"
+                name="partnerCode"
+                type="text"
+                inputmode="text"
+                autocomplete="off"
+                autocapitalize="characters"
+                maxlength="16"
+                pattern="[A-Fa-f0-9]{16}"
+                aria-describedby="partner-code-help"
+                required
+              >
+              <p class="dashboard-field-help" id="partner-code-help">Masukkan 16 karakter kode yang mereka bagikan.</p>
+              <button class="button button-primary" id="accept-invite" type="submit">Hubungkan pasangan</button>
+            </form>
+          </div>
+
+          <div class="partner-linked-panel" id="partner-linked-panel" hidden>
+            <p class="partner-connected-label">Kalian sudah terhubung dengan</p>
+            <p class="partner-connected-email" id="partner-email"></p>
+            <p class="dashboard-field-help" id="partner-linked-date"></p>
+          </div>
+        </article>
+
+        <article class="dashboard-card booth-card" aria-labelledby="booth-card-title">
+          <p class="section-kicker">Setelah terhubung</p>
+          <h2 id="booth-card-title">Bilik foto berdua</h2>
+          <p class="dashboard-card-copy">Berikutnya, kalian bisa berfoto bersama dalam satu strip. Bilik foto dan pengambilan gambar belum tersedia.</p>
+          <span class="dashboard-coming-soon">Segera hadir</span>
+        </article>
+      </section>
+    </main>
+
+    <footer class="auth-footer dashboard-footer">
+      <p>Kedip sebentar, kita ketemu.</p>
+    </footer>
+  </body>
+</html>

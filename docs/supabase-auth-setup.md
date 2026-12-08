@@ -32,8 +32,16 @@ Add these application redirects in Supabase's URL Configuration:
 
 The Google OAuth client's authorized redirect URI remains the Supabase callback URL shown in the Google provider settings. It is not the Vercel URL.
 
+## Kedip Booth
+
+After applying the partner migration, apply `supabase/migrations/202612080001_booth_rooms.sql` in the Supabase SQL Editor. Booth rooms are limited to the two members of a linked pair, expire after 10 minutes, and are accessible only through authenticated RPCs and private Realtime channels.
+
+In the Supabase project's Realtime settings, turn off **Allow public access** so booth signaling stays private. The migration adds narrowly scoped `SELECT` and `INSERT` policies for booth Broadcast and Presence messages; it does not change ownership or RLS settings on `realtime.messages`.
+
+The alpha uses STUN-only WebRTC discovery. Some restrictive networks will not connect; a managed TURN service with short-lived server-issued credentials is required before a wider release. Never put TURN secrets or a service-role key in browser code or a `VITE_` variable. Camera video, audio, and captured frames are not uploaded to Supabase.
+
 ## Scope and age handling
 
 Email registration checks the minimum age of 13 in the browser and does not send or store the entered birth date. Google sign-in uses an age attestation because Google OAuth does not provide a date of birth here. These are client-side checks, not server-enforced age verification.
 
-Authentication and partner linking are the first P0 phases. Synchronized capture, editing, photo storage, galleries, downloads, and payments are not implemented yet.
+Editing, photo storage, galleries, downloads, and payments are not implemented.

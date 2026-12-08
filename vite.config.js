@@ -10,6 +10,7 @@ export default defineConfig({
       input: {
         main: resolve(projectRoot, 'index.html'),
         auth: resolve(projectRoot, 'auth.html'),
+        dashboard: resolve(projectRoot, 'dashboard.html'),
       },
     },
   },

@@ -2087,8 +2087,14 @@ h2 {
 
 .booth-strip {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 0.75rem;
+  grid-template-columns: 1fr;
+  gap: 0.35rem;
+  width: min(100%, 28rem);
+  margin-inline: auto;
+  padding: 0.75rem;
+  background: var(--cream);
+  border: 1px solid rgb(42 26 51 / 15%);
+  border-radius: var(--radius-small);
 }
 
 .booth-strip:empty::before {
@@ -2101,12 +2107,13 @@ h2 {
 }
 
 .booth-strip img {
+  display: block;
   width: 100%;
-  aspect-ratio: 4 / 3;
-  object-fit: cover;
-  background: var(--cream);
+  height: auto;
+  aspect-ratio: 8 / 3;
+  object-fit: contain;
   border: 1px solid rgb(42 26 51 / 15%);
-  border-radius: var(--radius-small);
+  border-radius: 0.2rem;
 }
 
 .booth-footer {
@@ -2135,7 +2142,7 @@ h2 {
   }
 
   .booth-strip {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: 1fr;
   }
 }
 

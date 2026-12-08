@@ -114,3 +114,13 @@ test('private Realtime policies limit access to booth broadcast and presence top
     'the migration must not change Realtime table RLS ownership',
   );
 });
+
+test('Realtime topic UUID parsing uses valid schema-qualified function syntax', () => {
+  const migration = requireMigration();
+  const topicGuard = migration.match(
+    /create or replace function public\.can_access_booth_room_topic\(p_topic text\)[\s\S]*?\$\$;/i,
+  )?.[0] ?? '';
+
+  assert.match(topicGuard, /pg_catalog\.substr\(p_topic,\s*7\)::uuid/i);
+  assert.doesNotMatch(topicGuard, /pg_catalog\.substring\(p_topic\s+from\s+7\)/i);
+});

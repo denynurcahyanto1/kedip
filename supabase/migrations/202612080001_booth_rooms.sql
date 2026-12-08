@@ -359,7 +359,7 @@ begin
     return false;
   end if;
 
-  v_room_id := pg_catalog.substring(p_topic from 7)::uuid;
+  v_room_id := pg_catalog.substr(p_topic, 7)::uuid;
 
   return exists (
     select 1

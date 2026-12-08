@@ -77,3 +77,26 @@ test('secondary booth controls use a high-contrast plum boundary', async () => {
   assert.ok(secondaryButtonStyles);
   assert.match(secondaryButtonStyles[1], /border:\s*2px solid var\(--plum\)/);
 });
+
+test('four paired shots render as one vertical photobooth strip on mobile and desktop', async () => {
+  const [controller, styles] = await Promise.all([
+    readFile(new URL('../src/booth-main.js', import.meta.url), 'utf8'),
+    readFile(new URL('../src/styles.css', import.meta.url), 'utf8'),
+  ]);
+  const stripStyles = styles.match(/\.booth-strip\s*\{([^}]+)\}/);
+  const frameStyles = styles.match(/\.booth-strip img\s*\{([^}]+)\}/);
+  const mobileStripStyles = styles.match(
+    /@media \(max-width: 760px\)\s*\{[\s\S]*?\.booth-strip\s*\{([^}]+)\}/,
+  );
+
+  assert.match(controller, /width:\s*1280,\s*height:\s*480/);
+  assert.match(controller, /image\.width = 1280;/);
+  assert.match(controller, /image\.height = 480;/);
+  assert.ok(stripStyles);
+  assert.match(stripStyles[1], /grid-template-columns:\s*1fr/);
+  assert.ok(frameStyles);
+  assert.match(frameStyles[1], /height:\s*auto/);
+  assert.match(frameStyles[1], /aspect-ratio:\s*8\s*\/\s*3/);
+  assert.ok(mobileStripStyles);
+  assert.match(mobileStripStyles[1], /grid-template-columns:\s*1fr/);
+});

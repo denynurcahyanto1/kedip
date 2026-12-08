@@ -143,7 +143,7 @@ function renderFrame(blob, index) {
   const objectUrl = URL.createObjectURL(blob);
   stripObjectUrls.push(objectUrl);
   image.src = objectUrl;
-  image.width = 640;
+  image.width = 1280;
   image.height = 480;
   image.alt = `Frame ${index + 1} dari strip foto sementara`;
   strip.append(image);
@@ -358,7 +358,7 @@ async function executeCaptureSchedule(startAtMs, peerOffsetMs) {
       }
       const frame = await captureCompositeFrame(localVideo, remoteVideo, {
         width: 1280,
-        height: 720,
+        height: 480,
       });
       renderFrame(frame.blob, index);
       const record = captureRecords.get(index) ?? {};

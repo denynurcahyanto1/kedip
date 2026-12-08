@@ -14,7 +14,7 @@ Memberi pasangan Kedip yang sudah terhubung cara membuat empat foto strip bersam
 - Kedua peserta memberi izin kamera dan mikrofon secara eksplisit, melihat pratinjau lokal dan pasangan, dan dapat menonaktifkan mikrofon.
 - Video/audio dikirim lewat WebRTC P2P. Supabase Realtime digunakan untuk signaling dan status room, bukan untuk media.
 - Setelah satu countdown 3-2-1, kedua perangkat mengambil empat frame dari kamera lokal dan pasangan dengan jarak dua detik, lalu menyusun pratinjau strip di browser. Target selisih waktu tiap pengambilan adalah paling banyak 300 ms.
-- Hasil empat foto ditampilkan sebagai pratinjau strip di browser. Pada tahap ini foto tidak diunggah atau disimpan setelah halaman ditutup.
+- Hasil empat foto ditampilkan sebagai satu strip vertikal di browser; setiap panel menampilkan kamera kedua peserta berdampingan. Pada tahap ini foto tidak diunggah atau disimpan setelah halaman ditutup.
 - Kegagalan izin, perangkat, atau koneksi ditampilkan sebagai status dan instruksi yang jelas; tidak dianggap sebagai sesi berhasil.
 
 ## Bukan cakupan

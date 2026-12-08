@@ -38,14 +38,14 @@ test('closing a booth notifies the other peer only after server confirmation', a
   ]);
 
   assert.match(html, /class="booth-controls"[^>]*role="group"/);
-  assert.match(controller, /sendData\(\{\s*type:\s*'room-closed'\s*\}\)/);
+  assert.match(controller, /sendRoomClosed\(\)/);
   const peerCloseHandler = controller.match(/if \(message\.type === 'room-closed'\) \{([\s\S]*?)\n  \}/);
   assert.ok(peerCloseHandler);
   assert.match(peerCloseHandler[1], /activeRoom\.state = 'closed'/);
   assert.match(peerCloseHandler[1], /stopLocalSession/);
   const closeRoomHandler = controller.match(/async function closeRoom\(\) \{([\s\S]*?)\n\}/);
   assert.ok(closeRoomHandler);
-  const closeSignal = closeRoomHandler[1].indexOf("sendData({ type: 'room-closed' })");
+  const closeSignal = closeRoomHandler[1].indexOf('sendRoomClosed()');
   const closeRpc = closeRoomHandler[1].indexOf('await closeBoothRoom(');
   const localStop = closeRoomHandler[1].indexOf('await stopLocalSession()');
   assert.notEqual(closeSignal, -1);
@@ -54,7 +54,7 @@ test('closing a booth notifies the other peer only after server confirmation', a
   assert.ok(closeRpc < closeSignal && closeSignal < localStop);
   assert.match(
     closeRoomHandler[1],
-    /if \(!roomError\) \{\s*try \{\s*boothSession\?\.sendData\(\{\s*type:\s*'room-closed'\s*\}\);/,
+    /if \(!roomError\) \{\s*try \{\s*await boothSession\?\.sendRoomClosed\(\);/,
   );
   assert.match(
     controller,

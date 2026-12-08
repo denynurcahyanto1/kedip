@@ -542,6 +542,7 @@ function startBoothSession() {
       updateControls();
     },
     onDataMessage: handleDataMessage,
+    onRoomClosed: () => handleDataMessage({ type: 'room-closed' }),
     onState: handleSessionState,
   });
 }
@@ -661,7 +662,7 @@ async function closeRoom() {
   }
   if (!roomError) {
     try {
-      boothSession?.sendData({ type: 'room-closed' });
+      await boothSession?.sendRoomClosed();
     } catch (error) {
       cleanupError = error;
     }

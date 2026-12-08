@@ -115,9 +115,17 @@ class FakeChannel {
   receiveSignal(payload) {
     this.handlers.get('broadcast:signal')?.({ payload });
   }
+
+  receiveRoomClosed(payload) {
+    this.handlers.get('broadcast:room-closed')?.({ payload });
+  }
 }
 
-function createFixture({ createdBy = 'self', onDataMessage = () => {} } = {}) {
+function createFixture({
+  createdBy = 'self',
+  onDataMessage = () => {},
+  onRoomClosed = () => {},
+} = {}) {
   FakePeerConnection.instances = [];
   const channel = new FakeChannel('booth:room-id', {});
   const client = {
@@ -135,6 +143,7 @@ function createFixture({ createdBy = 'self', onDataMessage = () => {} } = {}) {
     localStream: { getTracks: () => [{ id: 'camera-track' }] },
     onRemoteStream: () => {},
     onDataMessage,
+    onRoomClosed,
     onState: (state, error) => states.push({ state, error }),
   });
 
@@ -256,6 +265,26 @@ test('initial connection timeout is surfaced after thirty seconds', async (t) =>
   t.mock.timers.tick(30_000);
 
   assert.ok(states.some(({ state, error }) => state === 'error' && /terlalu lama/i.test(error.message)));
+});
+
+test('room closure broadcast reaches the partner even without an open data channel', async (t) => {
+  globalThis.RTCPeerConnection = FakePeerConnection;
+  t.after(() => delete globalThis.RTCPeerConnection);
+  const closedRooms = [];
+  const { channel, session } = createFixture({
+    onRoomClosed: (roomId) => closedRooms.push(roomId),
+  });
+  t.after(() => session.close());
+
+  channel.receiveRoomClosed({
+    senderId: 'partner-id',
+    roomId: 'room-id',
+  });
+
+  assert.deepEqual(closedRooms, ['room-id']);
+  await session.sendRoomClosed();
+  assert.equal(channel.messages.at(-1).event, 'room-closed');
+  assert.equal(channel.messages.at(-1).payload.roomId, 'room-id');
 });
 
 test('creator attempts ICE restart and reports reconnect timeout after twenty seconds', async (t) => {

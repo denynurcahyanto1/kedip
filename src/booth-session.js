@@ -13,6 +13,7 @@ export function createBoothSession({
   localStream,
   onRemoteStream,
   onDataMessage,
+  onRoomClosed = () => {},
   onState,
 }) {
   if (typeof globalThis.RTCPeerConnection !== 'function') {
@@ -136,6 +137,15 @@ export function createBoothSession({
   channel.on('broadcast', { event: 'signal' }, (event) => {
     void handleSignal(event);
   });
+  channel.on('broadcast', { event: 'room-closed' }, (event) => {
+    const message = event?.payload;
+    if (
+      message?.roomId === room.roomId
+      && message.senderId === room.partnerId
+    ) {
+      onRoomClosed(message.roomId);
+    }
+  });
   channel.on('presence', { event: 'sync' }, () => {
     if (isOfferer && peerIsPresent()) {
       void createOffer().catch((error) => reportError(error, 'Tawaran video tidak terkirim.'));
@@ -211,6 +221,19 @@ export function createBoothSession({
         throw new Error('Kanal sinkronisasi pasangan belum siap.');
       }
       dataChannel.send(JSON.stringify(message));
+    },
+    async sendRoomClosed() {
+      if (closed) {
+        return;
+      }
+      const status = await channel.send({
+        type: 'broadcast',
+        event: 'room-closed',
+        payload: { senderId: userId, roomId: room.roomId },
+      });
+      if (status !== 'ok') {
+        throw new Error('Status penutupan bilik tidak terkirim.');
+      }
     },
     async close() {
       if (closed) {

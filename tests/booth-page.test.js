@@ -31,7 +31,7 @@ test('Vite registers the booth as a production page and loads its controller', a
   assert.match(html, /src="\/src\/booth-main\.js"/);
 });
 
-test('closing a booth notifies the other peer and stops the local session', async () => {
+test('closing a booth notifies the other peer only after server confirmation', async () => {
   const [html, controller] = await Promise.all([
     readFile(new URL('../booth.html', import.meta.url), 'utf8'),
     readFile(new URL('../src/booth-main.js', import.meta.url), 'utf8'),
@@ -51,7 +51,11 @@ test('closing a booth notifies the other peer and stops the local session', asyn
   assert.notEqual(closeSignal, -1);
   assert.notEqual(closeRpc, -1);
   assert.notEqual(localStop, -1);
-  assert.ok(closeSignal < closeRpc && closeRpc < localStop);
+  assert.ok(closeRpc < closeSignal && closeSignal < localStop);
+  assert.match(
+    closeRoomHandler[1],
+    /if \(!roomError\) \{\s*try \{\s*boothSession\?\.sendData\(\{\s*type:\s*'room-closed'\s*\}\);/,
+  );
   assert.match(
     controller,
     /status\.setAttribute\('aria-live', tone === 'error' \? 'assertive' : 'polite'\)/,

@@ -655,14 +655,16 @@ async function closeRoom() {
   let cleanupError;
   let roomError;
   try {
-    boothSession?.sendData({ type: 'room-closed' });
-  } catch (error) {
-    cleanupError = error;
-  }
-  try {
     activeRoom = await closeBoothRoom(client, activeRoom.roomId);
   } catch (error) {
     roomError = error;
+  }
+  if (!roomError) {
+    try {
+      boothSession?.sendData({ type: 'room-closed' });
+    } catch (error) {
+      cleanupError = error;
+    }
   }
   try {
     await stopLocalSession();

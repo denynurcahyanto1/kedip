@@ -11,6 +11,7 @@ export default defineConfig({
         main: resolve(projectRoot, 'index.html'),
         auth: resolve(projectRoot, 'auth.html'),
         dashboard: resolve(projectRoot, 'dashboard.html'),
+        booth: resolve(projectRoot, 'booth.html'),
       },
     },
   },

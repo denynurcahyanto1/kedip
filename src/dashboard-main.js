@@ -1,5 +1,14 @@
 import './styles.css';
-import { acceptPartnerInvite, createPartnerInvite, getPartnerDashboard } from './partner-service.js';
+import {
+  acceptPartnerInvite,
+  createPartnerInvite,
+  getPartnerDashboard,
+} from './partner-service.js';
+import {
+  createBoothRoom,
+  getBoothErrorMessage,
+  normalizeBoothRoomCode,
+} from './booth-service.js';
 import { createSupabaseClient } from './supabase-client.js';
 import { getPartnerErrorMessage, normalizePartnerInviteCode } from './partner-dashboard-state.js';
 
@@ -15,6 +24,8 @@ const partnerCodeForm = document.querySelector('#partner-code-form');
 const partnerCode = document.querySelector('#partner-code');
 const acceptInviteButton = document.querySelector('#accept-invite');
 const linkedPanel = document.querySelector('#partner-linked-panel');
+const boothActionPanel = document.querySelector('#booth-action-panel');
+const createBoothButton = document.querySelector('#create-booth');
 const partnerEmail = document.querySelector('#partner-email');
 const linkedDate = document.querySelector('#partner-linked-date');
 const signOutButton = document.querySelector('#dashboard-sign-out');
@@ -22,6 +33,7 @@ const signOutButton = document.querySelector('#dashboard-sign-out');
 let client;
 let busy = false;
 let sessionReady = false;
+let partnerLinked = false;
 
 function announce(message, tone = 'info') {
   status.textContent = message;
@@ -36,6 +48,7 @@ function setBusy(isBusy) {
   partnerCode.disabled = isBusy || !sessionReady;
   signOutButton.disabled = isBusy || !sessionReady;
   copyInviteButton.disabled = isBusy || !inviteCode.value;
+  createBoothButton.disabled = isBusy || !sessionReady || !partnerLinked;
 }
 
 function formatLinkedDate(value) {
@@ -50,10 +63,12 @@ function renderPartnerDashboard(data) {
   const partner = data?.partner;
   const invite = data?.invite;
   const isLinked = Boolean(partner);
+  partnerLinked = isLinked;
 
   partnerState.textContent = isLinked ? 'Sudah terhubung' : 'Belum terhubung';
   invitePanel.hidden = isLinked;
   linkedPanel.hidden = !isLinked;
+  boothActionPanel.hidden = !isLinked;
 
   if (isLinked) {
     partnerEmail.textContent = partner.email || 'Akun Kedip';
@@ -112,6 +127,24 @@ copyInviteButton.addEventListener('click', async () => {
     inviteCode.focus();
     inviteCode.select();
     announce('Kode belum tersalin. Salin kode yang sudah dipilih secara manual.', 'error');
+  }
+});
+
+createBoothButton.addEventListener('click', async () => {
+  if (!client || busy || !partnerLinked) {
+    return;
+  }
+
+  setBusy(true);
+  announce('Menyiapkan bilik foto…');
+  try {
+    const room = await createBoothRoom(client);
+    const code = normalizeBoothRoomCode(room?.code);
+    window.location.assign(`/booth.html?code=${code}`);
+  } catch (error) {
+    announce(getBoothErrorMessage(error), 'error');
+  } finally {
+    setBusy(false);
   }
 });
 

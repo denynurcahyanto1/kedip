@@ -3,6 +3,7 @@ import test from 'node:test';
 import {
   closeBoothRoom,
   createBoothRoom,
+  getBoothErrorMessage,
   joinBoothRoom,
   normalizeBoothRoomCode,
   setBoothRoomState,
@@ -49,4 +50,15 @@ test('room actions propagate Supabase errors instead of returning fallback data'
   await assert.rejects(joinBoothRoom(client, 'AB12CDEF'), backendError);
   await assert.rejects(setBoothRoomState(client, 'room-id', 'active'), backendError);
   await assert.rejects(closeBoothRoom(client, 'room-id'), backendError);
+});
+
+test('booth setup errors point to the booth migration and preserve backend details', () => {
+  assert.match(
+    getBoothErrorMessage({ code: 'PGRST202', message: 'Could not find the function' }),
+    /202612080001_booth_rooms\.sql/,
+  );
+  assert.equal(
+    getBoothErrorMessage({ message: 'Room has expired.' }),
+    'Room has expired.',
+  );
 });

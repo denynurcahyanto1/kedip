@@ -18,6 +18,17 @@ export function normalizeBoothRoomCode(code) {
   return normalized;
 }
 
+export function getBoothErrorMessage(error) {
+  const message = typeof error?.message === 'string' ? error.message : '';
+  if (
+    error?.code === 'PGRST202'
+    || /could not find the function|schema cache|relation .* does not exist/i.test(message)
+  ) {
+    return 'Fitur bilik foto belum aktif di Supabase. Jalankan migrasi 202612080001_booth_rooms.sql dan aktifkan Realtime privat, lalu muat ulang halaman.';
+  }
+  return message || 'Terjadi kesalahan. Coba lagi.';
+}
+
 export function createBoothRoom(client) {
   return callBoothRpc(client, 'create_booth_room');
 }

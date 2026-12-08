@@ -1,5 +1,5 @@
 import './styles.css';
-import { getAuthNavigation } from './auth-navigation.js';
+import { getAuthNavigation, getSafeBoothDestination } from './auth-navigation.js';
 import { registerWithEmail, signInWithEmail, startGoogleSignIn } from './auth-service.js';
 import { isAtLeast13 } from './auth-validation.js';
 import { createSupabaseClient } from './supabase-client.js';
@@ -25,6 +25,15 @@ let client;
 let mode = 'signin';
 let configurationError = '';
 let redirecting = false;
+const safeNext = getSafeBoothDestination(new URLSearchParams(window.location.search).get('next'));
+
+function getAuthReturnUrl() {
+  const url = new URL('/auth.html', window.location.origin);
+  if (safeNext) {
+    url.searchParams.set('next', safeNext);
+  }
+  return url.toString();
+}
 
 function announce(message, tone = 'info') {
   status.textContent = message;
@@ -52,7 +61,7 @@ function setMode(nextMode) {
 
 function setSession(session) {
   const hasSession = Boolean(session);
-  const navigation = getAuthNavigation(session, redirecting);
+  const navigation = getAuthNavigation(session, redirecting, safeNext);
   redirecting = navigation.redirecting;
   if (navigation.destination) {
     window.location.replace(navigation.destination);
@@ -101,7 +110,7 @@ form.addEventListener('submit', async (event) => {
         email: emailInput.value.trim(),
         password: passwordInput.value,
         dateOfBirth: dateOfBirth.value,
-        emailRedirectTo: new URL('/auth.html', window.location.origin).toString(),
+        emailRedirectTo: getAuthReturnUrl(),
       });
       if (session) {
         setSession(session);
@@ -137,8 +146,7 @@ googleButton.addEventListener('click', async () => {
   setBusy(true);
   announce('Menghubungkan ke Google…');
   try {
-    const redirectTo = new URL('/auth.html', window.location.origin).toString();
-    window.location.assign(await startGoogleSignIn(client, redirectTo));
+    window.location.assign(await startGoogleSignIn(client, getAuthReturnUrl()));
   } catch (error) {
     announce(getErrorMessage(error), 'error');
     setBusy(false);

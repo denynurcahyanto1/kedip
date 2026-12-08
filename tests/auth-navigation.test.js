@@ -13,6 +13,21 @@ test('authenticated sessions navigate to the dashboard once', () => {
   );
 });
 
+test('authenticated sessions return only to a booth route with a valid room code', () => {
+  assert.deepEqual(
+    getAuthNavigation({ user: { id: 'user-id' } }, false, '/booth.html?code=ab12cdEF'),
+    { destination: '/booth.html?code=AB12CDEF', redirecting: true },
+  );
+  assert.deepEqual(
+    getAuthNavigation({ user: { id: 'user-id' } }, false, '/booth.html?code=bad'),
+    { destination: '/dashboard.html', redirecting: true },
+  );
+  assert.deepEqual(
+    getAuthNavigation({ user: { id: 'user-id' } }, false, 'https://example.com/booth.html?code=AB12CDEF'),
+    { destination: '/dashboard.html', redirecting: true },
+  );
+});
+
 test('missing sessions stay on the authentication page', () => {
   assert.deepEqual(
     getAuthNavigation(null, false),

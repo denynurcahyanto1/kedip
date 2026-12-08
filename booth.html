@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Buat strip foto sementara bersama pasangan Kedip.">
+    <meta name="theme-color" content="#FFF4EA">
+    <link rel="icon" type="image/svg+xml" href="/assets/kedip-mark.svg">
+    <link rel="preload" href="/fonts/fredoka-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <title>Kedip | Bilik Foto Berdua</title>
+    <script type="module" src="/src/booth-main.js"></script>
+  </head>
+  <body class="booth-page">
+    <a class="skip-link" href="#main">Langsung ke isi</a>
+    <header class="site-header booth-header">
+      <a class="brand-link" href="/" aria-label="Kedip, kembali ke halaman utama">
+        <img class="brand-logo" src="/assets/kedip-lockup.svg" alt="Kedip" width="182" height="53">
+      </a>
+      <a class="dashboard-home-link" href="/dashboard.html">Dashboard</a>
+    </header>
+
+    <main class="booth-main" id="main">
+      <section class="booth-welcome" aria-labelledby="booth-title">
+        <div>
+          <p class="section-kicker">Bilik Kedip</p>
+          <h1 id="booth-title">Empat kedipan, satu cerita.</h1>
+          <p class="booth-intro-copy">Nyalakan kamera, lihat pasanganmu, lalu ambil strip dari dua tempat.</p>
+        </div>
+        <p class="booth-welcome-note">Video berjalan langsung antarbrowser. Foto hanya menjadi pratinjau sementara di perangkat kalian.</p>
+      </section>
+
+      <p class="booth-status" id="booth-status" role="status" aria-live="polite"></p>
+
+      <section class="booth-lobby" id="booth-lobby" aria-labelledby="booth-lobby-title">
+        <article class="booth-start-card">
+          <p class="section-kicker">Mulai dari sini</p>
+          <h2 id="booth-lobby-title">Buat ruang untuk kalian berdua.</h2>
+          <p>Room privat berlaku 10 menit. Bagikan link-nya kepada pasangan yang sudah terhubung di Kedip.</p>
+          <button class="button button-primary" id="create-room" type="button" disabled>Buat bilik foto</button>
+        </article>
+
+        <form class="booth-join-card" id="room-form">
+          <label for="room-code">Atau masukkan kode bilik</label>
+          <input
+            id="room-code"
+            name="roomCode"
+            type="text"
+            inputmode="text"
+            autocomplete="off"
+            autocapitalize="characters"
+            maxlength="8"
+            pattern="[A-Fa-f0-9]{8}"
+            aria-describedby="room-code-help"
+            required
+          >
+          <p class="booth-field-help" id="room-code-help">Gunakan 8 karakter yang dibagikan pasanganmu.</p>
+          <button class="button booth-secondary-button" id="join-room" type="submit" disabled>Gabung ke bilik</button>
+        </form>
+      </section>
+
+      <section class="booth-session" id="booth-session" aria-labelledby="booth-session-title" hidden>
+        <div class="booth-room-heading">
+          <div>
+            <p class="section-kicker">Ruang privat</p>
+            <h2 id="booth-session-title">Bilik kalian</h2>
+            <p class="booth-room-code-label">Kode bilik <strong id="room-code-display"></strong></p>
+          </div>
+          <div class="booth-share-control">
+            <label for="room-link">Link untuk pasangan</label>
+            <div class="booth-share-row">
+              <input id="room-link" type="url" readonly>
+              <button class="button booth-secondary-button" id="copy-room-link" type="button">Salin link</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="booth-video-grid">
+          <figure class="booth-video-frame">
+            <video id="local-video" width="640" height="480" autoplay muted playsinline aria-label="Pratinjau kamera kamu"></video>
+            <p class="booth-video-placeholder" id="local-video-placeholder">Kamera kamu muncul di sini setelah diizinkan.</p>
+            <figcaption>Kamera kamu</figcaption>
+          </figure>
+          <figure class="booth-video-frame booth-remote-frame">
+            <video id="remote-video" width="640" height="480" autoplay playsinline aria-label="Pratinjau kamera pasangan"></video>
+            <p class="booth-video-placeholder" id="remote-video-placeholder">Menunggu pasangan menyalakan kamera.</p>
+            <figcaption>Kamera pasangan</figcaption>
+          </figure>
+        </div>
+
+        <div class="booth-controls" role="group" aria-label="Kontrol bilik foto">
+          <button class="button button-primary" id="start-camera" type="button">Izinkan kamera dan mikrofon</button>
+          <button class="button booth-secondary-button" id="microphone-toggle" type="button" aria-pressed="true" disabled>Matikan mikrofon</button>
+          <button class="button booth-secondary-button" id="remote-audio-toggle" type="button" aria-pressed="false" disabled>Nyalakan suara pasangan</button>
+          <button class="button booth-secondary-button" id="start-capture" type="button" disabled>Mulai foto</button>
+          <button class="button booth-secondary-button" id="retry-connection" type="button" hidden>Sambungkan ulang</button>
+          <button class="button booth-close-button" id="close-room" type="button">Tutup bilik</button>
+        </div>
+
+        <p class="booth-countdown" id="booth-countdown" aria-live="assertive"></p>
+        <section class="booth-strip-section" aria-labelledby="booth-strip-title">
+          <div class="booth-strip-heading">
+            <div>
+              <p class="section-kicker">Hasil sementara</p>
+              <h2 id="booth-strip-title">Strip foto kalian</h2>
+            </div>
+            <p>Pratinjau strip hanya tersimpan di halaman ini dan hilang saat kalian keluar.</p>
+          </div>
+          <div class="booth-strip" id="booth-strip" aria-live="polite"></div>
+        </section>
+      </section>
+    </main>
+
+    <footer class="auth-footer booth-footer">
+      <p>Kedip sebentar, kita ketemu.</p>
+    </footer>
+  </body>
+</html>

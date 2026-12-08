@@ -97,6 +97,11 @@ test('private Realtime policies limit access to booth broadcast and presence top
   );
   assert.match(
     migration,
+    /room\.state in\s*\('waiting',\s*'connecting',\s*'active',\s*'closed'\)/i,
+    'closed rooms must retain private Realtime access until expiry so room-close broadcasts can reach the partner',
+  );
+  assert.match(
+    migration,
     /create policy [\s\S]*?on realtime\.messages\s+for select[\s\S]*?can_access_booth_room_topic[\s\S]*?extension[\s\S]*?broadcast[\s\S]*?presence/i,
   );
   assert.match(

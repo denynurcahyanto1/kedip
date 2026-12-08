@@ -367,7 +367,7 @@ begin
     join public.partner_pair_members as member on member.pair_id = room.pair_id
     where room.id = v_room_id
       and member.user_id = v_user_id
-      and room.state in ('waiting', 'connecting', 'active')
+      and room.state in ('waiting', 'connecting', 'active', 'closed')
       and room.expires_at > pg_catalog.now()
   );
 end;
